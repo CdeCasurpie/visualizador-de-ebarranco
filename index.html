@@ -41,7 +41,7 @@ const $=id=>document.getElementById(id);
 const master=$('texture'), follower=$('mesh'), stage=$('stage'), timeline=$('timeline');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let right=true, ratio=16/9, duration=0, initialized=false, scrubbing=false, resumeAfterSeek=false;
-let seekTimer=null, pendingTime=0, generation=0, wantedPlaying=false, dragging=null, loadError=false;
+let seekTimer=null, pendingTime=0, generation=0, wantedPlaying=false, starting=false, dragging=null, loadError=false;
 const baseRate=()=>Number($('speed').value);
 const status=s=>{$('status').textContent=s;};
 function fail(msg){loadError=true; $('error').style.display='block';$('error').textContent=msg;status('Error');}
@@ -70,14 +70,20 @@ for(const evt of ['pointerup','pointercancel','lostpointercapture'])stage.addEve
 function fmt(t){t=Math.max(0,Math.floor(t));return [Math.floor(t/60),t%60].map(x=>String(x).padStart(2,'0')).join(':');}
 function updateTime(t){$('clock').textContent=`${fmt(t)} / ${fmt(duration)}`;if(!scrubbing)timeline.value=t;}
 function buttonState(){ $('play').textContent=wantedPlaying?'⏸ Pausar':'▶ Reproducir'; }
-function pause(){generation++;wantedPlaying=false;master.pause();follower.pause();follower.playbackRate=baseRate();buttonState();}
+function pause(){generation++;wantedPlaying=false;starting=false;master.pause();follower.pause();follower.playbackRate=baseRate();buttonState();}
 async function play(){
   if(!initialized||loadError)return;
   if(master.currentTime>=duration-.015)seekBoth(0);
-  const token=++generation;wantedPlaying=true;buttonState();
+  const token=++generation;wantedPlaying=true;starting=true;buttonState();
   if(Math.abs(master.currentTime-follower.currentTime)>.035)follower.currentTime=master.currentTime;
   master.playbackRate=follower.playbackRate=baseRate();
-  try{await Promise.all([master.play(),follower.play()]);if(token===generation)status('Reproduciendo');}
+  try{
+    await Promise.all([master.play(),follower.play()]);
+    if(token!==generation)return;
+    starting=false;
+    if(master.readyState<3){follower.pause();status('Cargando fotogramas…');}
+    else status('Reproduciendo');
+  }
   catch(e){if(token===generation){pause();status('No se pudo reproducir: '+e.message);}}
 }
 function toggle(){if(wantedPlaying){pause();status('En pausa');}else play();}
@@ -116,7 +122,8 @@ for(const v of [master,follower]){
 }
 master.addEventListener('timeupdate',()=>{if(initialized&&!scrubbing)updateTime(Math.min(master.currentTime,duration));if(wantedPlaying&&master.currentTime>=duration-.01){pause();updateTime(duration);status('Fin del video');}});
 master.addEventListener('ended',()=>{pause();status('Fin del video');});
-master.addEventListener('waiting',()=>{if(wantedPlaying){follower.pause();status('Cargando fotogramas…');}});
+// Pausing during startup would reject the pending play() on the second video.
+master.addEventListener('waiting',()=>{if(wantedPlaying){if(!starting)follower.pause();status('Cargando fotogramas…');}});
 master.addEventListener('playing',()=>{if(wantedPlaying&&!scrubbing){if(Math.abs(follower.currentTime-master.currentTime)>.06)follower.currentTime=master.currentTime;if(follower.paused)follower.play().catch(()=>{});status('Reproduciendo');}});
 // The textured stream is the master clock. Small drift is corrected gently;
 // large drift is corrected by seeking the secondary stream.
