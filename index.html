@@ -2,39 +2,164 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141310">
+<meta name="description" content="Explora Barranco en 3D. Compara la geometría y la textura del mismo recorrido y descarga el archivo del proyecto.">
 <title>Barranco 3D · Comparador</title>
 <style>
-*{box-sizing:border-box} :root{color-scheme:dark;--muted:#a0a7b4;--accent:#a8c6ff}
-body{margin:0;background:#101216;color:#eef0f4;font:14px system-ui,sans-serif}
-main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:14px;background:#101216}
-header,.panel{width:min(1500px,100%)}header{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:20px;margin:0}small,#status{color:var(--muted)}
-#stage{--ratio:1.7777778;position:relative;aspect-ratio:var(--ratio);width:min(100%,1500px,calc(max(180px,100dvh - 235px) * var(--ratio)));background:#000;overflow:hidden;border:1px solid #343943;border-radius:8px;cursor:ew-resize;touch-action:none;user-select:none}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#texture{clip-path:polygon(35% 0,100% 0,100% 100%,35% 100%)}
-#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#handle{position:absolute;top:50%;left:35%;transform:translate(-50%,-50%);display:grid;place-items:center;background:#fafafa;color:#14161a;border-radius:50%;width:36px;height:36px;box-shadow:0 2px 12px #0008;font-size:20px;pointer-events:none}
-.tag{position:absolute;top:12px;background:#101216cc;border:1px solid #fff3;padding:6px 10px;border-radius:5px;font-size:12px;pointer-events:none}#leftTag{left:12px}#rightTag{right:12px}
-.panel{border:1px solid #343943;background:#181c23;border-radius:9px;padding:12px;display:grid;gap:12px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:100px}button,select{font:inherit;background:#292f3a;border:1px solid #414957;color:inherit;border-radius:6px;padding:8px 12px;cursor:pointer}button:hover,select:hover{background:#363f4d}button:disabled,input:disabled{opacity:.45;cursor:not-allowed}input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer;margin:0;touch-action:pan-y}label.control{display:flex;align-items:center;gap:8px;flex:1;min-width:180px}label.control input{flex:1;min-width:50px}output,.time{font-variant-numeric:tabular-nums;white-space:nowrap}.time{min-width:100px;text-align:right}.hint{color:var(--muted);font-size:12px}#play{min-width:100px}#error{color:#ffacac;display:none;white-space:pre-wrap}main:fullscreen{padding:12px}
-@media(max-width:650px){main{padding:8px;justify-content:flex-start}#stage{width:100%}h1{font-size:17px}.hint{display:none}}
+ :root {
+   color-scheme:dark;
+   --bg:#141310; --panel:#1a1916; --ink:#f5f0e7; --muted:#b7aea0;
+   --line:#39352e; --accent:#f5bb83; --accent-ink:#281709;
+   --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+ }
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+ .shell{width:min(1240px,100% - 2 * clamp(16px,5vw,72px));margin-inline:auto}
+ .site-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px;border-bottom:1px solid var(--line)}
+ .wordmark{display:inline-flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.025em}
+ .mark{width:30px;height:30px;padding:5px;border:1px solid #725438;color:var(--accent);border-radius:6px}
+ svg{display:block}
+ .eyebrow,.section-no,.tag,.time,.hint kbd,.footnote{
+   font-family:var(--mono);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;
+ }
+ .eyebrow,.section-no{color:var(--accent)}
+ .hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(26px,5vw,62px) 0 clamp(22px,4vw,42px)}
+ .hero::before{
+   content:"";position:absolute;z-index:-1;inset:0 0 0 35%;
+   background:radial-gradient(ellipse at 77% 55%,#9e612d43,transparent 68%);
+ }
+ .hero::after{
+   content:"";position:absolute;z-index:-1;inset:0 0 0 38%;
+   background:linear-gradient(120deg,#f0b98421 1px,transparent 1px) 0 0/36px 36px,
+              repeating-linear-gradient(30deg,transparent 0 35px,#f0b98413 35px 36px);
+   mask-image:radial-gradient(ellipse at 74% 48%,#000,transparent 72%);
+ }
+ .hero .shell{display:grid;grid-template-columns:1fr minmax(200px,310px);align-items:end;gap:12px 32px}
+ .hero .eyebrow{grid-column:1/-1;margin:0;font-weight:700}
+ h1{margin:0;font-size:clamp(3.25rem,8.5vw,8rem);font-weight:780;letter-spacing:-.085em;line-height:.94}
+ h1 span{color:var(--accent);white-space:nowrap}
+ .hero-copy{margin:0 0 .32em;padding-left:16px;border-left:1px solid #725438;color:var(--muted);font-size:clamp(.91rem,1.4vw,1.08rem)}
+ button,select,.action{
+   min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+   padding:8px 12px;background:#26231e;color:var(--ink);border:1px solid #484035;border-radius:7px;
+   font:650 .83rem/1.3 system-ui,sans-serif;text-decoration:none;cursor:pointer;
+   transition:background-color .18s,border-color .18s,color .18s;
+ }
+ button:hover,select:hover,.action:hover{background:#373025;border-color:#866b50}
+ :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
+ .primary,#play{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+ .primary:hover,#play:not(:disabled):hover{background:#ffcf9f;border-color:#ffcf9f}
+ .action svg,.icon{flex:none;width:17px;height:17px}
+ .viewer{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px #0005}
+ .viewer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px clamp(12px,2vw,20px)}
+ .viewer-title{display:flex;align-items:center;gap:10px;margin:0;font-size:.94rem}
+ .section-no{display:inline-block;padding:2px 6px;border:1px solid #624c37;border-radius:4px}
+ #stage{
+   --ratio:1.7777778;position:relative;aspect-ratio:var(--ratio);width:100%;margin-inline:auto;overflow:hidden;
+   background:radial-gradient(ellipse at center,#2b241c,#11100f 75%);cursor:ew-resize;touch-action:pan-y;user-select:none;
+ }
+ video,#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+ video{object-fit:contain}
+ #texture{clip-path:polygon(35% 0,100% 0,100% 100%,35% 100%)}
+ #overlay{filter:drop-shadow(0 0 3px #000a)}
+ #handle{
+   position:absolute;top:50%;left:35%;transform:translate(-50%,-50%);display:grid;place-items:center;
+   width:39px;height:39px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+   box-shadow:0 0 0 5px #18130e55,0 4px 14px #000b;font-size:22px;font-weight:800;pointer-events:none;
+ }
+ .tag{position:absolute;top:clamp(8px,1.5vw,16px);padding:5px 9px;background:#161411ed;color:var(--ink);border:1px solid #a28b714d;border-radius:5px;pointer-events:none}
+ #leftTag{left:clamp(8px,1.5vw,16px)} #rightTag{right:clamp(8px,1.5vw,16px)}
+ .panel{padding:clamp(10px,2vw,20px);display:grid;gap:12px}
+ .row,.transport,.seek{display:flex;align-items:center;gap:8px}
+ .row{flex-wrap:wrap}
+ .seek{flex:1;min-width:0}
+ .grow{flex:1;min-width:80px}
+ .settings{display:grid;grid-template-columns:minmax(140px,1fr) minmax(140px,1fr) auto auto;gap:8px}
+ .control{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:7px;font-size:.8rem}
+ .control input{flex:1;min-width:30px}
+ input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer;margin:0;touch-action:pan-y;min-height:24px}
+ output,.time{font-variant-numeric:tabular-nums;white-space:nowrap}
+ output{min-width:3ch;text-align:right;color:var(--accent)}
+ .time{color:var(--ink);letter-spacing:0;white-space:nowrap}
+ .panel-meta{justify-content:space-between;color:var(--muted);font-size:.75rem;gap:5px 12px}
+ #status::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:7px;background:var(--accent)}
+ .hint kbd{color:var(--ink);text-transform:none}
+ #play{min-width:108px}
+ #error{color:#ffbbb4;display:none;white-space:pre-wrap}
+ .viewer:fullscreen{border:0;border-radius:0;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;padding:0 max(0px,env(safe-area-inset-right)) 0 max(0px,env(safe-area-inset-left))}
+ .viewer:fullscreen #stage{flex:none;width:min(100%,calc(max(160px,100dvh - 264px) * var(--ratio)))}
+ .download-card{
+   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;
+   padding:clamp(18px,3vw,30px);margin-block:clamp(20px,4vw,42px);
+   border:1px solid var(--line);border-radius:12px;background:linear-gradient(115deg,#242017,var(--panel) 70%);
+ }
+ .download-card h2{margin:5px 0;font-size:clamp(1.3rem,2.8vw,1.8rem);line-height:1.18;letter-spacing:-.035em}
+ .download-card p{margin:0;color:var(--muted)}
+ .site-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 15px;border-top:1px solid var(--line);padding-block:18px;color:var(--muted)}
+ @keyframes reveal{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+ @media(prefers-reduced-motion:no-preference){
+   .hero .eyebrow{animation:reveal .5s ease-out both}
+   h1,.hero-copy{animation:reveal .65s .07s cubic-bezier(.2,.7,.2,1) both}
+   .viewer{animation:reveal .7s .16s cubic-bezier(.2,.7,.2,1) both}
+ }
+ @media(prefers-reduced-motion:reduce){button,select,.action{transition:none}}
+ @media(max-width:760px){.settings{grid-template-columns:1fr auto}.control{grid-column:1/-1}.hint{display:none}}
+ @media(max-width:560px){
+   .hero .shell{grid-template-columns:1fr;gap:10px}
+   .hero-copy{max-width:32ch}
+   .transport{flex-wrap:wrap}
+   .seek{flex-basis:100%}
+   .viewer:fullscreen #stage{width:min(100%,calc(max(120px,100dvh - 340px) * var(--ratio)))}
+ }
 </style>
 </head>
-<body><main id="app">
-<header><div><h1>Barranco 3D</h1><small>Comparador de geometría y textura</small></div><button id="fullscreen">⛶ Pantalla completa</button></header>
+<body>
+<header class="site-header shell">
+  <span class="wordmark"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm-9 5 9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>Barranco 3D</span>
+  <a class="action zip-link" href="https://drive.google.com/file/d/11RsQU7cSNlhm5jx11yOplu2WO8iKHqfy/view?usp=sharing" target="_blank" rel="noopener noreferrer" aria-label="Descargar ZIP en Google Drive (nueva pestaña)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Descargar ZIP</a>
+</header>
+<main>
+<section class="hero" aria-labelledby="title">
+  <div class="shell">
+    <p class="eyebrow">Lima, Perú · Fotogrametría</p>
+    <h1 id="title">Barranco <span>3D</span></h1>
+    <p class="hero-copy">Dos vistas del mismo recorrido. Arrastra el separador para pasar de la geometría a la textura.</p>
+  </div>
+</section>
+<section id="app" class="viewer shell" aria-labelledby="viewer-title">
+<header class="viewer-head">
+  <h2 class="viewer-title" id="viewer-title"><span class="section-no" aria-hidden="true">01</span> Comparador</h2>
+  <button id="fullscreen" type="button" aria-label="Entrar en pantalla completa"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg><span id="fullscreen-label">Pantalla completa</span></button>
+</header>
 <div id="stage" aria-label="Arrastra horizontalmente para comparar ambos videos">
   <video id="mesh" src="./videos/sin_textura.mp4" muted playsinline preload="metadata"></video>
   <video id="texture" src="./videos/demostracion_video.mp4" muted playsinline preload="metadata"></video>
-  <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"><line id="divider" x1="35" y1="0" x2="35" y2="100" stroke="white" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-  <div id="handle">↔</div><div id="leftTag" class="tag">Sin textura</div><div id="rightTag" class="tag">Texturizado</div>
+  <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line id="divider" x1="35" y1="0" x2="35" y2="100" stroke="#f5bb83" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+  <div id="handle" aria-hidden="true">↔</div><div id="leftTag" class="tag">Sin textura</div><div id="rightTag" class="tag">Texturizado</div>
 </div>
 <div class="panel">
-  <div class="row"><button id="play" disabled>▶ Reproducir</button><button id="back" disabled>−5 s</button><button id="forward" disabled>+5 s</button><div class="grow"><input id="timeline" aria-label="Posición temporal" type="range" min="0" max="1" step="0.001" value="0" disabled></div><span class="time" id="clock">00:00 / 00:00</span></div>
-  <div class="row">
+  <div class="transport"><button id="play" disabled>▶ Reproducir</button><button id="back" aria-label="Retroceder 5 segundos" disabled>−5 s</button><button id="forward" aria-label="Avanzar 5 segundos" disabled>+5 s</button><div class="seek"><div class="grow"><input id="timeline" aria-label="Posición temporal" type="range" min="0" max="1" step="0.001" value="0" disabled></div><span class="time" id="clock">00:00 / 00:00</span></div></div>
+  <div class="settings">
     <label class="control">Textura <input id="coverage" type="range" min="0" max="100" value="65"><output id="pct">65%</output></label>
     <label class="control">Diagonal <input id="angle" type="range" min="-35" max="35" value="12"><output id="degrees">12°</output></label>
     <button id="swap">Textura a la izquierda</button>
     <select id="speed" aria-label="Velocidad"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
   </div>
-  <div class="row"><span id="status">Cargando videos…</span><span class="grow"></span><span class="hint">Espacio: reproducir/pausar · ← →: 5 s · arrastra la línea sobre el video</span></div>
-  <div id="error"></div>
-</div></main>
+  <div class="row panel-meta"><span id="status" role="status">Cargando videos…</span><span class="hint"><kbd>Espacio</kbd> reproducir/pausar · <kbd>← →</kbd> saltar 5 s</span></div>
+  <div id="error" role="alert"></div>
+</div>
+</section>
+<section class="download-card shell" aria-labelledby="download-title">
+  <div>
+    <span class="section-no" aria-hidden="true">02</span>
+    <h2 id="download-title">Archivo del proyecto</h2>
+    <p>ZIP · aprox. 8 GB · Se abre en Google Drive.</p>
+  </div>
+  <a class="action primary zip-link" href="https://drive.google.com/file/d/11RsQU7cSNlhm5jx11yOplu2WO8iKHqfy/view?usp=sharing" target="_blank" rel="noopener noreferrer" aria-label="Descargar ZIP en Google Drive (nueva pestaña)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Descargar ZIP</a>
+</section>
+</main>
+<footer class="site-footer shell footnote"><span>Barranco 3D</span><span>Geometría / Textura</span></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -43,7 +168,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let right=true, ratio=16/9, duration=0, initialized=false, scrubbing=false, resumeAfterSeek=false;
 let seekTimer=null, pendingTime=0, generation=0, wantedPlaying=false, starting=false, dragging=null, loadError=false;
 const baseRate=()=>Number($('speed').value);
-const status=s=>{$('status').textContent=s;};
+const status=s=>{if($('status').textContent!==s)$('status').textContent=s;};
 function fail(msg){loadError=true; $('error').style.display='block';$('error').textContent=msg;status('Error');}
 function draw(){
   const p=Number($('coverage').value), a=Number($('angle').value);
@@ -106,7 +231,12 @@ function skip(delta){if(initialized){const resume=wantedPlaying;pause();seekBoth
 $('play').onclick=toggle;$('back').onclick=()=>skip(-5);$('forward').onclick=()=>skip(5);
 $('speed').onchange=()=>{master.playbackRate=follower.playbackRate=baseRate();};
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('app').requestFullscreen();}catch(e){status('Pantalla completa no disponible');}};
-document.addEventListener('keydown',e=>{if(!initialized||['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle();}else if(e.key==='ArrowLeft'){e.preventDefault();skip(-5);}else if(e.key==='ArrowRight'){e.preventDefault();skip(5);}});
+document.addEventListener('fullscreenchange',()=>{
+  const active=document.fullscreenElement===$('app');
+  $('fullscreen-label').textContent=active?'Salir de pantalla completa':'Pantalla completa';
+  $('fullscreen').setAttribute('aria-label',active?'Salir de pantalla completa':'Entrar en pantalla completa');
+});
+document.addEventListener('keydown',e=>{if(!initialized||e.target.closest('input,select,button,a,[contenteditable]'))return;if(e.code==='Space'){e.preventDefault();toggle();}else if(e.key==='ArrowLeft'){e.preventDefault();skip(-5);}else if(e.key==='ArrowRight'){e.preventDefault();skip(5);}});
 function init(){
   if(initialized||master.readyState<1||follower.readyState<1)return;
   if(!Number.isFinite(master.duration)||!Number.isFinite(follower.duration)){fail('No se pudo determinar la duración.');return;}
