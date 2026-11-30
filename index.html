@@ -2,9 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080d12">
-<meta name="description" content="Explora Barranco en 3D. Compara la geometría y la textura del mismo recorrido y descarga el archivo del proyecto.">
-<title>Barranco 3D · Comparador</title>
+<meta name="theme-color" content="#080808">
+<meta name="description" content="Meowdeling Barranco: tesis sobre reconstrucción fotogramétrica urbana distribuida. Lee el manuscrito y explora el modelo 3D de Barranco.">
+<title>Meowdeling Barranco · UTEC</title>
 <style>
  :root{color-scheme:dark;--bg:#080d12;--ink:#f0fbff;--muted:#b6c7ce;--accent:#a9f4e8;--line:#d8f8ff33;--mono:ui-monospace,monospace}
  *{box-sizing:border-box}
@@ -126,19 +126,63 @@
    #play{justify-self:start}
  }
 </style>
+<link rel="stylesheet" href="./academic.css">
 </head>
 <body>
-<main id="app" class="viewer" data-phase="loading" aria-labelledby="title">
+<header class="cover" id="inicio" aria-labelledby="title">
+  <div class="cover-art" aria-hidden="true">
+    <img src="./assets/sparse_barranco_cover.png" width="1195" height="1080" alt="" fetchpriority="high">
+  </div>
+  <div class="cover-copy">
+    <p class="eyebrow">Ciencias de la Computación · UTEC · 2026</p>
+    <h1 id="title">Meowdeling<br>Barranco</h1>
+    <p class="authors">
+      <span class="authors-label">Autores</span>
+      <span>César Aaron Perales Rosales</span>
+      <span>Aaron Arturo Camacho Valencia</span>
+    </p>
+    <img class="utec-logo" src="./assets/logo-utec-white.png" width="800" height="600" alt="UTEC — Universidad de Ingeniería y Tecnología">
+  </div>
+  <nav class="cover-nav" aria-label="Secciones de la tesis">
+    <a href="#resumen">Resumen</a>
+    <a href="#demo">Demo</a>
+    <a href="#tesis">Tesis</a>
+    <a href="#referencias">Referencias</a>
+  </nav>
+</header>
+<main>
+<section class="editorial" id="resumen" aria-labelledby="resumen-title">
+  <div class="edition two-col">
+    <header class="section-intro" data-enter>
+      <p class="eyebrow">01 / La investigación</p>
+      <h2 id="resumen-title">Resumen</h2>
+    </header>
+    <div class="prose">
+      <p>La reconstrucción tridimensional de entornos urbanos presenta dificultades asociadas a la adquisición de imágenes, el costo computacional y la integración de reconstrucciones independientes. Esta investigación propone una arquitectura de reconstrucción fotogramétrica distribuida mediante la integración de videos monoculares, aplicada a un sector del distrito de Barranco, Lima, Perú. Se capturaron y reconstruyeron 27 manzanas con datos de dron y teléfonos móviles. Se desarrolló un pipeline modular basado en COLMAP y OpenMVS, una plataforma de procesamiento distribuido para el laboratorio L507 de UTEC y BlockAlign, un algoritmo que alinea reconstrucciones independientes mediante la relocalización de cámaras y la estimación de transformaciones de similitud tridimensional.</p>
+      <p>En L507 se ejecutaron hasta 12 reconstrucciones simultáneas. BlockAlign aceptó 13 de 36 enlaces candidatos y conectó automáticamente 12 manzanas. Para cada enlace aceptado se calculó la mediana de los residuos de posición y orientación respecto a las poses estimadas por PnP de las cámaras reservadas para validación. La mediana entre enlaces fue de 0,244 m y 0,318°, respectivamente. El modelo final en Blender integró 15 manzanas: las 12 alineadas automáticamente y tres incorporadas manualmente. En las condiciones evaluadas, las reconstrucciones aéreas presentaron mayor consistencia geométrica que las terrestres. También se exploraron métodos basados en estimación de profundidad, modelos generativos y gramáticas arquitectónicas.</p>
+      <p>Los resultados muestran que fue posible reconstruir e integrar parte del sector con infraestructura computacional compartida. La validación no incluyó una referencia geométrica externa, una comparación con otro método automático de alineación competitivo ni una medición controlada de la aceleración frente a una ejecución secuencial equivalente.</p>
+      <p class="keywords"><strong>Palabras clave:</strong> Reconstrucción 3D urbana, fotogrametría, Structure from Motion, Multi-View Stereo, alineación de reconstrucciones, computación distribuida.</p>
+    </div>
+  </div>
+</section>
+<section class="demo" id="demo" aria-labelledby="demo-title">
+<header class="edition section-intro demo-heading" data-enter>
+  <p class="eyebrow">02 / Demostración</p>
+  <h2 id="demo-title">Recorrido por Barranco</h2>
+  <p>Arrastra el separador para comparar la malla sin textura y el modelo texturizado en el mismo recorrido.</p>
+</header>
+<figure>
+<div id="app" class="viewer" data-phase="loading" role="region" aria-labelledby="demo-title">
 <div id="stage" aria-label="Arrastra horizontalmente para comparar ambos videos">
-  <video id="mesh" src="./videos/sin_textura.mp4" muted playsinline preload="metadata"></video>
-  <video id="texture" src="./videos/demostracion_video.mp4" muted playsinline preload="metadata"></video>
+  <video id="mesh" data-src="./videos/sin_textura.mp4" muted playsinline preload="metadata"></video>
+  <video id="texture" data-src="./videos/demostracion_video.mp4" muted playsinline preload="metadata"></video>
   <div class="scan" aria-hidden="true"></div>
   <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line id="divider" x1="35" y1="0" x2="35" y2="100" stroke="#c8fff4" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
   <div id="handle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h18M7 8l-4 4 4 4m10-8 4 4-4 4"/></svg></div>
   <span id="leftTag" class="tag">Sin textura</span><span id="rightTag" class="tag">Texturizado</span>
 </div>
 <header class="topbar">
-  <div class="identity"><h1 id="title">Barranco <span>3D</span></h1><p>Lima, Perú · Fotogrametría</p></div>
+  <div class="identity"><h3>Comparador</h3><p>Malla y textura</p></div>
   <a class="zip-link" href="https://drive.google.com/file/d/11RsQU7cSNlhm5jx11yOplu2WO8iKHqfy/view?usp=sharing" target="_blank" rel="noopener noreferrer" aria-label="Descargar ZIP en Google Drive (nueva pestaña)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Descargar ZIP <small>· 8 GB</small></a>
 </header>
 <div id="notice" class="notice" data-visible="initial">
@@ -163,7 +207,102 @@
     <button id="fullscreen" type="button" aria-label="Entrar en pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
   </div>
 </div>
+</div>
+<figcaption class="edition">Dos vistas sincronizadas de la reconstrucción del sector estudiado.</figcaption>
+</figure>
+</section>
+<section class="editorial report" id="tesis" aria-labelledby="report-title">
+  <div class="edition">
+    <header class="report-head" data-enter>
+      <p class="eyebrow">03 / Tesis · UTEC, 2026</p>
+      <h2 id="report-title">Meowdeling Barranco</h2>
+      <p class="report-subtitle">Pipeline de Reconstrucción 3D Urbana aplicado a un segmento de Barranco</p>
+    </header>
+    <div class="document-layout">
+      <div>
+        <div class="prose" lang="en">
+          <h3>Abstract</h3>
+          <p>Three-dimensional reconstruction of urban environments presents challenges associated with image acquisition, computational cost, and the integration of independent reconstructions. This research proposes a distributed photogrammetric reconstruction architecture through the integration of monocular videos, applied to a sector of the Barranco district in Lima, Peru. Twenty-seven urban blocks were captured and reconstructed using drone and smartphone data. The project developed a modular pipeline based on COLMAP and OpenMVS, a distributed processing platform for UTEC’s L507 laboratory, and BlockAlign, an algorithm that aligns independent reconstructions through camera relocalization and estimation of three-dimensional similarity transformations.</p>
+          <p>Up to 12 reconstructions ran concurrently in L507. BlockAlign accepted 13 of 36 candidate links and automatically connected 12 blocks. For each accepted link, median position and orientation residuals were computed relative to PnP pose estimates for cameras held out for validation. The medians across links were 0.244 m and 0.318°, respectively. The final Blender model integrated 15 blocks: the 12 aligned automatically and three added manually. Under the evaluated conditions, aerial reconstructions showed greater geometric consistency than ground-level reconstructions. Approaches based on depth estimation, generative models, and architectural grammars were also explored.</p>
+          <p>The results show that part of the study area could be reconstructed and integrated using shared computing infrastructure. The validation did not include an external geometric reference, a comparison with another competitive automatic alignment method, or a controlled measurement of speedup relative to an equivalent sequential run.</p>
+          <p class="keywords"><strong>Keywords:</strong> Urban 3D reconstruction, photogrammetry, Structure from Motion, Multi-View Stereo, reconstruction alignment, distributed computing.</p>
+        </div>
+        <div class="document-actions">
+          <a id="pdf-download" href="./assets/ReporteFinal.pdf" download="Meowdeling-Barranco.pdf">Descargar PDF</a>
+          <button type="button" id="pdf-toggle" aria-expanded="false" aria-controls="pdf-reader" hidden>Leer aquí</button>
+          <a href="./assets/ReporteFinal.pdf" target="_blank" rel="noopener noreferrer">Abrir en otra pestaña</a>
+        </div>
+      </div>
+      <figure class="document-preview">
+        <img src="./assets/portada-tesis.jpg" width="665" height="940" loading="lazy" alt="Primera página del manuscrito Meowdeling Barranco">
+        <figcaption>Portada del manuscrito · 148 páginas</figcaption>
+      </figure>
+    </div>
+    <div class="pdf-reader" id="pdf-reader" hidden>
+      <p>Si el visor no se muestra en tu navegador, usa «Abrir en otra pestaña» o «Descargar PDF».</p>
+    </div>
+  </div>
+</section>
 </main>
+<footer class="site-footer edition" id="referencias" aria-labelledby="references-title">
+  <p class="eyebrow">04 / Bibliografía</p>
+  <h2 id="references-title" data-enter>Referencias</h2>
+  <ol class="refs">
+    <li id="ref-1">B. Mildenhall, P. P. Srinivasan, M. Tancik, J. T. Barron, R. Ramamoorthi, y R. Ng, «<a href="https://doi.org/10.1007/978-3-030-58452-8_24">NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis</a>», en European Conference on Computer Vision, 2020.</li>
+    <li id="ref-2">B. Kerbl, G. Kopanas, T. Leimkühler, y G. Drettakis, «<a href="https://doi.org/10.1145/3592433">3D Gaussian Splatting for Real-Time Radiance Field Rendering</a>», ACM Transactions on Graphics, 2023</li>
+    <li id="ref-3">D. G. Lowe, «Distinctive Image Features from Scale-Invariant Keypoints», International Journal of Computer Vision, vol. 60, n.º 2, pp. 91-110, 2004.</li>
+    <li id="ref-4">M. A. Fischler y R. C. Bolles, «Random Sample Consensus: A Paradigm for Model Fitting with Applications to Image Analysis and Automated Cartography», Communications of the ACM, vol. 24, n.º 6, pp. 381-395, 1981.</li>
+    <li id="ref-5">J. L. Schönberger y J.-M. Frahm, «<a href="https://doi.org/10.1109/CVPR.2016.445">Structure-from-Motion Revisited</a>», en Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, 2016, pp. 4104-4113.</li>
+    <li id="ref-6">B. Triggs, P. F. McLauchlan, R. I. Hartley, y A. W. Fitzgibbon, «Bundle Adjustment – A Modern Synthesis», en Vision Algorithms: Theory and Practice, Springer, 2000, pp. 298-372.</li>
+    <li id="ref-7">J. L. Schönberger, E. Zheng, J.-M. Frahm, y M. Pollefeys, «<a href="https://doi.org/10.1007/978-3-319-46487-9_31">Pixelwise View Selection for Unstructured Multi-View Stereo</a>», en European Conference on Computer Vision, 2016.</li>
+    <li id="ref-8">D. Cernea, «<a href="https://github.com/cdcseacave/openMVS">OpenMVS: Multi-View Stereo Reconstruction Library</a>».</li>
+    <li id="ref-9">M. Kazhdan, M. Bolitho, y H. Hoppe, «Poisson Surface Reconstruction», en Eurographics Symposium on Geometry Processing, 2006.</li>
+    <li id="ref-10">P. Labatut, J.-P. Pons, y R. Keriven, «Robust and Efficient Surface Reconstruction from Range Data», Computer Graphics Forum, vol. 28, n.º 8, pp. 2275-2290, 2009.</li>
+    <li id="ref-11">M. Waechter, N. Moehrle, y M. Goesele, «Let There Be Color! Large-Scale Texturing of 3D Reconstructions», en European Conference on Computer Vision (ECCV), 2014.</li>
+    <li id="ref-12">E. Xie, W. Wang, Z. Yu, A. Anandkumar, J. M. Alvarez, y P. Luo, «SegFormer: Simple and Efficient Design for Semantic Segmentation with Transformers», en Advances in Neural Information Processing Systems (NeurIPS), 2021.</li>
+    <li id="ref-13">N. Carion et al., «<a href="https://arxiv.org/abs/2511.16719">SAM 3: Segment Anything with Concepts</a>».</li>
+    <li id="ref-14">S. Umeyama, «<a href="https://doi.org/10.1109/34.88573">Least-Squares Estimation of Transformation Parameters Between Two Point Patterns</a>», IEEE Transactions on Pattern Analysis and Machine Intelligence, vol. 13, n.º 4, pp. 376-380, 1991</li>
+    <li id="ref-15">R. Kümmerle, G. Grisetti, H. Strasdat, K. Konolige, y W. Burgard, «<a href="https://doi.org/10.1109/ICRA.2011.5979949">g2o: A General Framework for Graph Optimization</a>», en 2011 IEEE International Conference on Robotics and Automation, 2011, pp. 3607-3613.</li>
+    <li id="ref-16">J. T. Barron, «<a href="https://openaccess.thecvf.com/content_CVPR_2019/html/Barron_A_General_and_Adaptive_Robust_Loss_Function_CVPR_2019_paper.html">A General and Adaptive Robust Loss Function</a>», en Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2019, pp. 4331-4339.</li>
+    <li id="ref-17">S. Agarwal, N. Snavely, I. Simon, S. M. Seitz, y R. Szeliski, «<a href="https://doi.org/10.1109/ICCV.2009.5459148">Building Rome in a Day</a>», en IEEE International Conference on Computer Vision, 2009, pp. 72-79.</li>
+    <li id="ref-18">J.-M. Frahm et al., «<a href="https://www.cs.unc.edu/~jmf/publications/Frahm_et_al_ReconstructionFromPhotoCollection.pdf">Building Rome on a Cloudless Day</a>», en European Conference on Computer Vision, 2010, pp. 368-381.</li>
+    <li id="ref-19">Y. Furukawa, B. Curless, S. M. Seitz, y R. Szeliski, «<a href="https://doi.org/10.1109/CVPR.2010.5539802">Towards Internet-Scale Multi-View Stereo</a>», en IEEE Conference on Computer Vision and Pattern Recognition, 2010, pp. 1434-1441.</li>
+    <li id="ref-20">O. Untzelmann, T. Sattler, S. Middelberg, y L. Kobbelt, «<a href="https://doi.org/10.1109/ICCVW.2013.89">A Scalable Collaborative Online System for City Reconstruction</a>», en IEEE International Conference on Computer Vision Workshops, 2013, pp. 644-651.</li>
+    <li id="ref-21">J. R. Menzel, S. Middelberg, P. Trettner, B. Jonas, y L. Kobbelt, «<a href="https://vci.rwth-aachen.de/publication/03268/">City Reconstruction and Visualization from Public Data Sources</a>», en Eurographics Workshop on Urban Data Modelling and Visualisation, 2016.</li>
+    <li id="ref-22">H. Bagheri, M. Schmitt, y X. X. Zhu, «<a href="https://doi.org/10.3390/ijgi8040193">Fusion of Multi-Sensor-Derived Heights and OSM-Derived Building Footprints for Urban 3D Reconstruction</a>», ISPRS International Journal of Geo-Information, vol. 8, n.º 4, p. 193, 2019</li>
+    <li id="ref-23">M. Pollefeys, D. Nistér, J.-M. Frahm, y others, «<a href="https://www.microsoft.com/en-us/research/publication/detailed-real-time-urban-3d-reconstruction-video-2/">Detailed Real-Time Urban 3D Reconstruction from Video</a>», International Journal of Computer Vision, vol. 78, 2008</li>
+    <li id="ref-24">J. Xiao, T. Fang, P. Zhao, M. Lhuillier, y L. Quan, «<a href="https://doi.org/10.1145/1618452.1618460">Image-Based Street-Side City Modeling</a>», ACM Transactions on Graphics, 2009</li>
+    <li id="ref-25">H. Turki, D. Ramanan, y M. Satyanarayanan, «<a href="https://openaccess.thecvf.com/content/CVPR2022/html/Turki_Mega-NERF_Scalable_Construction_of_Large-Scale_NeRFs_for_Virtual_Fly-Throughs_CVPR_2022_paper.html">Mega-NeRF: Scalable Construction of Large-Scale NeRFs for Virtual Fly-Throughs</a>», en Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2022, pp. 12922-12931.</li>
+    <li id="ref-26">M. Tancik y others, «<a href="https://mlanthology.org/cvpr/2022/tancik2022cvpr-blocknerf/">Block-NeRF: Scalable Large Scene Neural View Synthesis</a>», en Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2022.</li>
+    <li id="ref-27">Z. Yuan, H. Huang, Z. Xiong, D. Wang, y G. Yang, «<a href="https://openaccess.thecvf.com/content/ICCV2025/html/Yuan_Robust_and_Efficient_3D_Gaussian_Splatting_for_Urban_Scene_Reconstruction_ICCV_2025_paper.html">Robust and Efficient 3D Gaussian Splatting for Urban Scene Reconstruction</a>», en Proceedings of the IEEE/CVF International Conference on Computer Vision, 2025, pp. 26209-26219.</li>
+    <li id="ref-28">Z. Yan, M. Yin, Y. Shao, y F. Remondino, «<a href="https://doi.org/10.5194/isprs-archives-XLVIII-1-W6-2025-251-2025">Evaluating 3D Gaussian Splatting for Urban Scene Reconstruction</a>», The International Archives of the Photogrammetry, Remote Sensing and Spatial Information Sciences, vol. XLVIII-1/W6-2025, pp. 251-258, 2025</li>
+    <li id="ref-29">C. Wu, S. Agarwal, B. Curless, y S. M. Seitz, «<a href="https://research.google/pubs/schematic-surface-reconstruction/">Schematic Surface Reconstruction</a>», en IEEE Conference on Computer Vision and Pattern Recognition, 2012.</li>
+    <li id="ref-30">Q. Huang, R. Zhang, K. Liu, M. Gong, H. Zhang, y H. Huang, «<a href="https://openaccess.thecvf.com/content/CVPR2025/html/Huang_ArcPro_Architectural_Programs_for_Structured_3D_Abstraction_of_Sparse_Points_CVPR_2025_paper.html">ArcPro: Architectural Programs for Structured 3D Abstraction of Sparse Points</a>», en Proceedings of the IEEE/ CVF Conference on Computer Vision and Pattern Recognition, 2025, pp. 6563-6572.</li>
+    <li id="ref-31">C. Liu, K. Kim, J. Gu, Y. Furukawa, y J. Kautz, «<a href="https://openaccess.thecvf.com/content_CVPR_2019/html/Liu_PlaneRCNN_3D_Plane_Detection_and_Reconstruction_From_a_Single_Image_CVPR_2019_paper.html">PlaneRCNN: 3D Plane Detection and Reconstruction from a Single Image</a>», en Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2019.</li>
+    <li id="ref-32">N. Xue et al., «<a href="https://openaccess.thecvf.com/content_CVPR_2020/html/Xue_Holistically-Attracted_Wireframe_Parsing_CVPR_2020_paper.html">Holistically-Attracted Wireframe Parsing</a>», en Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2020.</li>
+    <li id="ref-33">Y. I. H. Parish y P. Müller, «<a href="https://dblp.org/rec/conf/siggraph/ParishM01.html">Procedural Modeling of Cities</a>», en Proceedings of SIGGRAPH, 2001, pp. 301-308.</li>
+    <li id="ref-34">P. Müller, P. Wonka, S. Haegler, A. Ulmer, y L. Van Gool, «<a href="https://doi.org/10.1145/1179352.1141931">Procedural Modeling of Buildings</a>», ACM Transactions on Graphics, vol. 25, n.º 3, 2006</li>
+    <li id="ref-35">P. Müller, G. Zeng, P. Wonka, y L. Van Gool, «<a href="https://asu.elsevierpure.com/en/publications/image-based-procedural-modeling-of-facades-2/">Image-Based Procedural Modeling of Facades</a>», ACM Transactions on Graphics, vol. 26, n.º 3, 2007</li>
+    <li id="ref-36">M. Cordts et al., «The Cityscapes Dataset for Semantic Urban Scene Understanding», en Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2016.</li>
+    <li id="ref-37">J. Dong y S. Soatto, «Domain-Size Pooling in Local Descriptors: DSP-SIFT», en Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2015.</li>
+    <li id="ref-38">J. L. Schönberger, T. Price, T. Sattler, J.-M. Frahm, y M. Pollefeys, «A Vote-and- Verify Strategy for Fast Spatial Verification in Image Retrieval», en Asian Conference on Computer Vision (ACCV), 2016.</li>
+    <li id="ref-39">B. Triggs, P. F. McLauchlan, R. I. Hartley, y A. W. Fitzgibbon, «Bundle Adjustment – A Modern Synthesis», en Vision Algorithms: Theory and Practice, en Lecture Notes in Computer Science, vol. 1883. Springer, 2000, pp. 298-372.</li>
+    <li id="ref-40">C. Barnes, E. Shechtman, A. Finkelstein, y D. B. Goldman, «PatchMatch: A Randomized Correspondence Algorithm for Structural Image Editing», ACM Transactions on Graphics, vol. 28, n.º 3, 2009.</li>
+    <li id="ref-41">S. Shen, «Accurate Multiple View 3D Reconstruction Using Patch-Based Stereo for Large-Scale Scenes», IEEE Transactions on Image Processing, vol. 22, n.º 5, pp. 1901-1914, 2013.</li>
+    <li id="ref-42">M. Jancosek y T. Pajdla, «Multi-View Reconstruction Preserving Weakly-Supported Surfaces», en Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2011.</li>
+    <li id="ref-43">H.-H. Vu, P. Labatut, J.-P. Pons, y R. Keriven, «High Accuracy and Visibility-Consistent Dense Multiview Stereo», IEEE Transactions on Pattern Analysis and Machine Intelligence, vol. 34, n.º 5, pp. 889-901, 2012.</li>
+    <li id="ref-44">S. J. Gortler, R. Grzeszczuk, R. Szeliski, y M. F. Cohen, «The Lumigraph», en Proceedings of SIGGRAPH, 1996.</li>
+    <li id="ref-45">Congreso de la República del Perú, «<a href="https://www.gob.pe/institucion/anpd/normas-legales/2018427-29733-2011">Ley N.º 29733, Ley de Protección de Datos Personales</a>».</li>
+    <li id="ref-46">Ministerio de Justicia y Derechos Humanos, «<a href="https://www.gob.pe/institucion/anpd/normas-legales/6554453-16-2024-jus">Decreto Supremo N.º 016-2024-JUS, Reglamento de la Ley N.º 29733, Ley de Protección de Datos Personales</a>».</li>
+    <li id="ref-47">Autoridad Nacional de Protección de Datos Personales, «<a href="https://cdn.www.gob.pe/uploads/document/file/6827667/5907810-sobre-los-pedidos-de-copias-fedateadas-como-un-supuesto-excluido-de-la-normativa-de-transparencia-y-acceso-a-la-informacion-publica-la-accesibilidad-a-la-placa-de-rodaje-de-un-vehiculo-a-proposito-de-la-inaplicacion-del.pdf">Opinión Consultiva N.º 017-2024-JUS/DGTAIPD: Sobre la accesibilidad a la placa de rodaje de un vehículo</a>».</li>
+    <li id="ref-48">Congreso de la República del Perú, «<a href="https://www.gob.pe/institucion/mtc/normas-legales/9848-30740">Ley N.º 30740, Ley que regula el uso y las operaciones de los sistemas de aeronaves pilotadas a distancia (RPAS)</a>».</li>
+    <li id="ref-49">Ministerio de Transportes y Comunicaciones, «<a href="https://busquedas.elperuano.pe/dispositivo/NL/2520332-3">Decreto Supremo N.º 012-2026-MTC, Reglamento de la Ley N.º 30740</a>».</li>
+  </ol>
+  <div class="credits">
+    <span>Meowdeling Barranco · UTEC · Lima, Perú · 2026</span>
+    <a href="#inicio">Volver a la portada ↑</a>
+  </div>
+</footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -172,6 +311,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let right=true, ratio=16/9, duration=0, initialized=false, scrubbing=false, resumeAfterSeek=false;
 let seekTimer=null, pendingTime=0, generation=0, wantedPlaying=false, starting=false, dragging=null, loadError=false;
 let bufferSince=null;
+let demoVisible=false;
 const baseRate=()=>Number($('speed').value);
 function status(s,visible){
   if($('status').textContent!==s)$('status').textContent=s;
@@ -257,14 +397,14 @@ document.addEventListener('fullscreenchange',()=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&options.open){options.open=false;options.querySelector('summary').focus();return;}
-  if($('play').disabled||e.target.closest('input,select,button,a,summary,[contenteditable]'))return;
+  if((!demoVisible&&document.fullscreenElement!==app)||$('play').disabled||e.target.closest('input,select,button,a,summary,[contenteditable]'))return;
   if(e.code==='Space'){e.preventDefault();toggle();}else if(e.key==='ArrowLeft'){e.preventDefault();skip(-5);}else if(e.key==='ArrowRight'){e.preventDefault();skip(5);}
 });
 function checkMedia(){
   if(!initialized||loadError)return;
   const seeking=master.seeking||follower.seeking;
   if(app.dataset.phase==='loading'){
-    if(seeking||master.readyState<2||follower.readyState<2)return;
+    if((!demoVisible&&document.fullscreenElement!==app)||seeking||master.readyState<2||follower.readyState<2)return;
     app.dataset.phase=matchMedia('(prefers-reduced-motion: reduce)').matches?'ready':'building';
     for(const id of ['play','back','forward','timeline'])$(id).disabled=false;
     status(Math.abs(master.duration-follower.duration)>.1?'Duraciones distintas: se usará el tramo común.':'Listo · ambos videos cargados');
@@ -311,4 +451,41 @@ function sync(){
 }
 setInterval(()=>{sync();checkMedia();},100);
 draw();init();
+function loadVideos(){
+  for(const video of [master,follower])if(!video.hasAttribute('src'))video.src=video.dataset.src;
+}
+if('IntersectionObserver' in window){
+  const nearby=new IntersectionObserver(([entry])=>{
+    if(entry.isIntersecting){loadVideos();nearby.disconnect();}
+  },{rootMargin:'220px 0px'});
+  nearby.observe(app);
+  new IntersectionObserver(([entry])=>{
+    demoVisible=entry.intersectionRatio>=.25;
+    if(demoVisible)checkMedia();
+  },{threshold:[.25]}).observe(app);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const reveal=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){
+        entry.target.classList.add('reveal-once');reveal.unobserve(entry.target);
+      }
+    },{threshold:.15});
+    document.querySelectorAll('[data-enter]').forEach(el=>reveal.observe(el));
+  }
+}else{demoVisible=true;loadVideos();}
+
+const pdfToggle=$('pdf-toggle'), pdfReader=$('pdf-reader');
+pdfToggle.hidden=false;
+pdfToggle.addEventListener('click',()=>{
+  const open=pdfReader.hidden;
+  if(open&&!pdfReader.querySelector('iframe')){
+    const frame=document.createElement('iframe');
+    frame.title='Visor del PDF de la tesis Meowdeling Barranco';
+    frame.src=$('pdf-download').href+'#page=1';
+    pdfReader.prepend(frame);
+  }
+  pdfReader.hidden=!open;
+  pdfToggle.textContent=open?'Cerrar visor':'Leer aquí';
+  pdfToggle.setAttribute('aria-expanded',String(open));
+  if(open)pdfReader.scrollIntoView({block:'start'});
+});
 </script></body></html>

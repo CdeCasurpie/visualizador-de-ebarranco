@@ -1,10 +1,12 @@
-# Barranco 3D
+# Meowdeling Barranco
+
+Página académica de la tesis de reconstrucción 3D urbana aplicada a un segmento de Barranco (UTEC, 2026). Incluye el resumen, la demostración, el manuscrito y la bibliografía completa. `assets/ReporteFinal.pdf` es una copia optimizada que conserva las 148 páginas, el texto y los enlaces del original.
 
 Comparador de dos recorridos sincronizados: malla sin textura y modelo texturizado. Arrastra el separador sobre el video o usa los controles para ajustar el porcentaje, la diagonal y el lado de la textura. Espacio reproduce o pausa; ← y → retroceden y avanzan cinco segundos.
 
 El visor es estático: `index.html` carga los MP4 de `videos/` mediante rutas relativas. No necesita Python ni un servidor propio en producción. Los originales se conservan en `originales/` y no se suben a GitHub. Las copias para web conservan la resolución de 1920 × 1080 y los 24 fps, con una tasa de bits menor.
 
-Los botones «Descargar ZIP» abren el archivo del proyecto en Google Drive. El ZIP no forma parte del repositorio: para que pueda descargarlo cualquier visitante, el archivo debe estar compartido con «Cualquier persona con el enlace».
+El botón «Descargar ZIP» abre el archivo del proyecto en Google Drive. El ZIP no forma parte del repositorio: para que pueda descargarlo cualquier visitante, el archivo debe estar compartido con «Cualquier persona con el enlace».
 
 ## Probar localmente
 
